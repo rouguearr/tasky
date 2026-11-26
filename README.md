@@ -1,27 +1,25 @@
-# To-Do App (Django + MySQL)
+# Tasky — To-Do App (Django + MySQL)
 
-Aplicación sencilla de gestión de tareas hecha con Django y MySQL, separando la API y las vistas del frontend.
+Aplicación web de lista de tareas hecha con Django y MySQL (sin ORM, usando `connection.cursor()` y clases en `entities/`), separando la API (`todo_api`) y el frontend (`todo_front`).
+
+- **Diseño en Figma (vistas, flujo y colores):** [Ver en Figma](https://www.figma.com/design/7YozMLP8FOrBog6MYVFDIB/Tasky-%E2%80%94-To-Do-App--Vistas-y-Flujo-?node-id=0-1&t=n9KA7k7oTBvGwwmT-1)
+- **Plan de tareas paso a paso:** [`TASKS.md`](TASKS.md)
 
 ## ¿Cómo funciona?
 
-Cuenta con 3 tablas principales en MySQL (sin sistema de login):
-1. **`users`**: al entrar solo pide el nombre de usuario para crearlo o seleccionarlo.
-2. **`projects`**: cada usuario puede crear sus proyectos.
-3. **`tasks`**: dentro de cada proyecto se crean y gestionan sus tareas.
+La base de datos definida en [`database.sql`](database.sql) cuenta con **4 tablas** en MySQL (sin contraseñas ni login):
 
-### Estructura básica
-- `todo_project/` — Configuración general de Django.
-- `todo_api/` — App para la API (`JsonResponse`) y entidades con consultas SQL (`connection.cursor()`).
-- `todo_front/` — App para las vistas y templates del frontend.
-
----
+1. **`users`**: al entrar solo pide un `username` para crearlo o entrar con uno existente.
+2. **`projects`**: cada usuario crea y selecciona sus proyectos desde el header superior.
+3. **`tasks`**: tareas dentro de cada proyecto (`title`, `description`, `status`, **sin checkbox**).
+4. **`subtasks`**: subtareas dentro de cada tarea; estas **sí llevan checkbox** (`is_completed`).
 
 ## Requisitos
-- Python 3
-- Git
-- MySQL
 
----
+- Python 3
+- MySQL
+- Git
+- Postman
 
 ## Instalación en local
 
@@ -45,18 +43,18 @@ Cuenta con 3 tablas principales en MySQL (sin sistema de login):
    venv\Scripts\activate
    ```
 
-3. **Instalar las librerías:**
+3. **Instalar dependencias:**
    ```bash
    pip install -r requirements.txt
    ```
 
 4. **Configurar MySQL:**
-   - Crea la base de datos y las 3 tablas en tu MySQL local (`users`, `projects`, `tasks`).
-   - En `todo_project/settings.py`, cambia `<BaseDeDatos>`, `<Usuario>` y `<Password>` en `DATABASES` por tus datos locales de MySQL.
+   - Ejecuta [`database.sql`](database.sql) en tu MySQL local para crear la base `tasky` con las 4 tablas.
+   - En [`todo_project/settings.py`](todo_project/settings.py), cambia `<Usuario>` y `<Password>` en `DATABASES` por tus credenciales locales de MySQL (`NAME` ya apunta a `'tasky'`).
 
-5. **Iniciar el servidor:**
+5. **Correr el servidor:**
    ```bash
    python manage.py runserver
    ```
 
-   Abre tu navegador en `http://127.0.0.1:8000/`.
+   Abre `http://127.0.0.1:8000/` en tu navegador o prueba los endpoints en Postman.
