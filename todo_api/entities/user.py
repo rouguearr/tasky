@@ -1,0 +1,46 @@
+from django.db import connection
+
+class User:
+    def __init__(self, id, username):
+        self.id = id
+        self.username = username
+
+    @staticmethod
+    def get_all():
+        with connection.cursor() as cursor:
+            cursor.execute("""
+                SELECT id, username
+                FROM `user`
+            """)
+            rows = cursor.fetchall()
+
+        return [
+            User(row[0], row[1])
+            for row in rows
+        ]
+
+    @staticmethod
+    def create(username):
+        with connection.cursor() as cursor:
+            cursor.execute('INSERT INTO user(username) values(%s)', [username])
+
+    @staticmethod
+    def get_by_id(id):
+        with connection.cursor() as cursor:
+            cursor.execute('SELECT id, username FROM user WHERE id = %s', [id])
+            row = cursor.fetchone()
+
+        if row:
+            return User(row[0], row[1])
+
+        return None
+
+    @staticmethod
+    def update(id, username):
+        with connection.cursor() as cursor:
+            cursor.execute('UPDATE user SET username=%s WHERE id = %s', [username, id])
+
+    @staticmethod
+    def delete(id):
+        with connection.cursor() as cursor:
+            cursor.execute('DELETE FROM user WHERE id = %s', [id])
