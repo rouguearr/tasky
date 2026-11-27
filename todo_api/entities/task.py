@@ -13,7 +13,7 @@ class Task:
         with connection.cursor() as cursor:
             cursor.execute("""
                 SELECT id, title, description, status, project_id
-                FROM `task`
+                FROM `tasks`
             """)
             rows = cursor.fetchall()
 
@@ -25,12 +25,12 @@ class Task:
     @staticmethod
     def create(title, description, status, project_id):
         with connection.cursor() as cursor:
-            cursor.execute('INSERT INTO task(title, description, status, project_id) values(%s,%s,%s,%s)', [title, description, status, project_id])
+            cursor.execute('INSERT INTO tasks(title, description, status, project_id) values(%s,%s,%s,%s)', [title, description, status, project_id])
 
     @staticmethod
     def get_by_id(id):
         with connection.cursor() as cursor:
-            cursor.execute('SELECT id, title, description, status, project_id FROM task WHERE id = %s', [id])
+            cursor.execute('SELECT id, title, description, status, project_id FROM tasks WHERE id = %s', [id])
             row = cursor.fetchone()
 
         if row:
@@ -41,9 +41,9 @@ class Task:
     @staticmethod
     def update(id, title, description, status, project_id):
         with connection.cursor() as cursor:
-            cursor.execute('UPDATE task SET title=%s, description=%s, status=%s, project_id=%s WHERE id = %s', [title, description, status, project_id, id])
+            cursor.execute('UPDATE tasks SET title=%s, description=%s, status=%s, project_id=%s WHERE id = %s', [title, description, status, project_id, id])
 
     @staticmethod
     def delete(id):
         with connection.cursor() as cursor:
-            cursor.execute('DELETE FROM task WHERE id = %s', [id])
+            cursor.execute('DELETE FROM tasks WHERE id = %s', [id])

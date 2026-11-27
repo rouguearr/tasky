@@ -10,7 +10,7 @@ class User:
         with connection.cursor() as cursor:
             cursor.execute("""
                 SELECT id, username
-                FROM `user`
+                FROM `users`
             """)
             rows = cursor.fetchall()
 
@@ -22,12 +22,12 @@ class User:
     @staticmethod
     def create(username):
         with connection.cursor() as cursor:
-            cursor.execute('INSERT INTO user(username) values(%s)', [username])
+            cursor.execute('INSERT INTO users(username) values(%s)', [username])
 
     @staticmethod
     def get_by_id(id):
         with connection.cursor() as cursor:
-            cursor.execute('SELECT id, username FROM user WHERE id = %s', [id])
+            cursor.execute('SELECT id, username FROM users WHERE id = %s', [id])
             row = cursor.fetchone()
 
         if row:
@@ -38,9 +38,9 @@ class User:
     @staticmethod
     def update(id, username):
         with connection.cursor() as cursor:
-            cursor.execute('UPDATE user SET username=%s WHERE id = %s', [username, id])
+            cursor.execute('UPDATE users SET username=%s WHERE id = %s', [username, id])
 
     @staticmethod
     def delete(id):
         with connection.cursor() as cursor:
-            cursor.execute('DELETE FROM user WHERE id = %s', [id])
+            cursor.execute('DELETE FROM users WHERE id = %s', [id])
