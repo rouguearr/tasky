@@ -24,7 +24,7 @@ La base de datos definida en [`database.sql`](database.sql) cuenta con **3 tabla
 
 1. **Clonar el repositorio:**
    ```bash
-   git clone <URL_DEL_REPOSITORIO>
+   git clone https://github.com/rouguearr/tasky.git
    cd todoApp
    ```
 
