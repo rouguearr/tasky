@@ -17,8 +17,10 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path
 from todo_api import views
+from todo_front import views as front_views
 
 urlpatterns = [
+    path('', front_views.index, name='index'),
     path('admin/', admin.site.urls),
     path('users', views.get_all_users),
     path('user/save', views.save_user),
