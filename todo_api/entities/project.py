@@ -10,8 +10,9 @@ class Project:
     def get_all():
         with connection.cursor() as cursor:
             cursor.execute("""
-                SELECT id, name, user_id
-                FROM `projects`
+                SELECT p.id, p.name, u.username
+                FROM `projects` p
+                INNER JOIN users u ON p.user_id = u.id
             """)
             rows = cursor.fetchall()
 
@@ -28,7 +29,7 @@ class Project:
     @staticmethod
     def get_by_id(id):
         with connection.cursor() as cursor:
-            cursor.execute('SELECT id, name, user_id FROM projects WHERE id = %s', [id])
+            cursor.execute('SELECT p.id, p.name, u.username FROM `projects` p INNER JOIN users u ON p.user_id = u.id WHERE p.id = %s', [id])
             row = cursor.fetchone()
 
         if row:

@@ -12,8 +12,9 @@ class Task:
     def get_all():
         with connection.cursor() as cursor:
             cursor.execute("""
-                SELECT id, title, description, status, project_id
-                FROM `tasks`
+                SELECT t.id, t.title, t.description, t.status, p.name
+                FROM `tasks` t
+                INNER JOIN projects p ON t.project_id = p.id
             """)
             rows = cursor.fetchall()
 
@@ -23,14 +24,14 @@ class Task:
         ]
 
     @staticmethod
-    def create(title, description, status, project_id):
+    def create(title, description, project_id):
         with connection.cursor() as cursor:
-            cursor.execute('INSERT INTO tasks(title, description, status, project_id) values(%s,%s,%s,%s)', [title, description, status, project_id])
+            cursor.execute('INSERT INTO tasks(title, description, project_id) values(%s,%s,%s)', [title, description, project_id])
 
     @staticmethod
     def get_by_id(id):
         with connection.cursor() as cursor:
-            cursor.execute('SELECT id, title, description, status, project_id FROM tasks WHERE id = %s', [id])
+            cursor.execute('SELECT t.id, t.title, t.description, t.status, p.name FROM `tasks` t INNER JOIN projects p ON t.project_id = p.id WHERE t.id = %s', [id])
             row = cursor.fetchone()
 
         if row:
