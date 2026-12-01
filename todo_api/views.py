@@ -145,7 +145,6 @@ def save_task(request):
     task_id = Task.create(
         data["title"],
         data["description"],
-        data["status"],
         data["project_id"]
     )
 
