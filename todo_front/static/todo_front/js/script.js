@@ -1,3 +1,10 @@
+
+
+const user = JSON.parse(localStorage.getItem('user'))
+if (!user) {
+    window.location.href = '/login'
+}
+
 const emptyState = document.getElementById('empty-state');
 emptyState.style.display = 'none';
 
@@ -40,13 +47,13 @@ const closeModalBtn = document.getElementById('close-modal');
 closeModalBtn.addEventListener('click', () => {
     formModal.style.display = 'none';
 });
-async function loadTasks(){
+async function loadTasks() {
     const res = await fetch('/tasks')
     const tasks = await res.json()
     const todoList = document.querySelector('.todo-list')
     todoList.innerHTML = '';
-    console.log('Tareas creadas ',tasks)
-    if(tasks.length === 0){
+    console.log('Tareas creadas ', tasks)
+    if (tasks.length === 0) {
         emptyState.style.display = 'flex';
     }
 }
