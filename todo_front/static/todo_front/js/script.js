@@ -4,6 +4,10 @@ const user = JSON.parse(localStorage.getItem('user'))
 if (!user) {
     window.location.href = '/login'
 }
+const userInitial = document.getElementById('user-initial')
+const userName = document.getElementById('user-name')
+userInitial.textContent = user.username.charAt(0).toUpperCase()
+userName.textContent = user.username
 
 const emptyState = document.getElementById('empty-state');
 emptyState.style.display = 'none';
