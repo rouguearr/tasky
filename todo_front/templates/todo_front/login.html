@@ -1,0 +1,38 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="{% static 'todo_front/css/style.css' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+
+<body class="login-page">
+    <div class="login-card">
+        <div class="login-logo">
+            <span><i data-lucide="check"></i></span>
+            <strong>Tasky</strong>
+        </div>
+        <h1>Bienvenido a Tasky</h1>
+        <p class="login-sub">Ingresa tu nombre de usuario para continuar. No necesitas contraseña.</p>
+        <form id="login-form" class="modal-form">
+            <label for="username">Nombre de usuario</label>
+            <input type="text" id="username" placeholder="ej. adan_dev" required>
+            <button type="submit" class="btn-primary login-btn">Continuar</button>
+        </form>
+        <p class="login-note">Si el usuario no existe, se creará automáticamente. No podrás avanzar sin ingresar un
+            nombre.</p>
+    </div>
+    </div>
+    <script src="{% static 'todo_front/js/login.js' %}"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>lucide.createIcons();</script>
+</body>
+
+</html>
