@@ -14,6 +14,13 @@ def save_user(request):
 
     data = json.loads(request.body)
 
+    user = User.get_by_username(data["username"])
+    if user:
+        return JsonResponse({
+            "message": "Usuario ya existe",
+            "id": user.id
+        }, status=200)
+
     user_id = User.create(
         data["username"]
     )
