@@ -9,6 +9,12 @@ const userName = document.getElementById('user-name')
 userInitial.textContent = user.username.charAt(0).toUpperCase()
 userName.textContent = user.username
 
+const logoutBtn = document.getElementById('logout-btn')
+logoutBtn.addEventListener('click', () => {
+    localStorage.removeItem('user')
+    window.location.href = '/login'
+})
+
 const emptyState = document.getElementById('empty-state');
 emptyState.style.display = 'none';
 
