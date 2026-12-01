@@ -21,6 +21,7 @@ from todo_front import views as front_views
 
 urlpatterns = [
     path('', front_views.index, name='index'),
+    path('login', front_views.login, name='login'),
     path('admin/', admin.site.urls),
     path('users', views.get_all_users),
     path('user/save', views.save_user),
