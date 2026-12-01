@@ -5,6 +5,19 @@ class User:
         self.id = id
         self.username = username
 
+
+
+    @staticmethod
+    def get_by_username(username):
+        with connection.cursor() as cursor:
+            cursor.execute('SELECT id, username FROM users WHERE username = %s', [username])
+            row = cursor.fetchone()
+
+        if row:
+            return User(row[0], row[1])
+
+        return None
+
     @staticmethod
     def get_all():
         with connection.cursor() as cursor:
@@ -23,6 +36,7 @@ class User:
     def create(username):
         with connection.cursor() as cursor:
             cursor.execute('INSERT INTO users(username) values(%s)', [username])
+            return cursor.lastrowid
 
     @staticmethod
     def get_by_id(id):
