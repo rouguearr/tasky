@@ -1,5 +1,3 @@
-
-
 const user = JSON.parse(localStorage.getItem('user'))
 if (!user) {
     window.location.href = '/login'
@@ -9,9 +7,13 @@ const userName = document.getElementById('user-name')
 userInitial.textContent = user.username.charAt(0).toUpperCase()
 userName.textContent = user.username
 
+let currentProject = JSON.parse(localStorage.getItem('currentProject'))
+
+
 const logoutBtn = document.getElementById('logout-btn')
 logoutBtn.addEventListener('click', () => {
     localStorage.removeItem('user')
+    localStorage.removeItem('currentProject')
     window.location.href = '/login'
 })
 
@@ -67,4 +69,38 @@ async function loadTasks() {
         emptyState.style.display = 'flex';
     }
 }
-loadTasks()
+
+async function loadProjects() {
+    const res = await fetch('/projects');
+    const projects = await res.json();
+    const projectsByUserId = projects.filter(pj => pj.user_id === user.username);
+
+    const currentProjectName = document.getElementById('project-title');
+    const projectList = document.getElementById('project-select');
+
+    projectList.innerHTML = '';
+
+    if (currentProject) {
+        currentProjectName.textContent = currentProject.name;
+        loadTasks()
+    }
+
+    projectsByUserId.forEach(elem => {
+        const btn = document.createElement('button')
+        btn.className = 'project-item'
+        if (currentProject && elem.id === currentProject.id) {
+            btn.classList.add('active')
+        }
+        btn.textContent = elem.name
+        btn.addEventListener('click', () => {
+            currentProject = elem
+            localStorage.setItem('currentProject', JSON.stringify(elem))
+            currentProjectName.textContent = elem.name
+            loadProjects()
+        })
+        projectList.appendChild(btn)
+    });
+
+
+}
+loadProjects()

@@ -34,88 +34,89 @@
             </form>
         </section>
     </div>
-        <div class="modal-overlay" id="task-modal">
-            <div class="modal">
-                <div class="modal-header">
-                    <h3>Nueva tarea</h3>
-                    <button type="button" class="btn-close" id="close-modal">
-                        <i data-lucide="x"></i>
-                    </button>
-                </div>
-
-                <form id="task-form">
-                    <label>Título</label>
-                    <input type="text" id="task-title" placeholder="ej. Crear vista de listado" required>
-
-                    <label>Descripción (opcional)</label>
-                    <textarea id="task-desc" rows="3" placeholder="Agrega detalles breves sobre la tarea..."></textarea>
-
-                    <label>Estado inicial</label>
-                    <select id="task-status">
-                        <option value="pending">Pendiente</option>
-                        <option value="in_progress">En progreso</option>
-                        <option value="completed">Completada</option>
-                    </select>
-
-                    <div class="modal-actions">
-                        <button type="button" class="btn-cancel" id="cancel-modal">Cancelar</button>
-                        <button type="submit" class="btn-primary">Guardar tarea</button>
-                    </div>
-                </form>
+    <div class="modal-overlay" id="task-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Nueva tarea</h3>
+                <button type="button" class="btn-close" id="close-modal">
+                    <i data-lucide="x"></i>
+                </button>
             </div>
+
+            <form id="task-form">
+                <label>Título</label>
+                <input type="text" id="task-title" placeholder="ej. Crear vista de listado" required>
+
+                <label>Descripción (opcional)</label>
+                <textarea id="task-desc" rows="3" placeholder="Agrega detalles breves sobre la tarea..."></textarea>
+
+                <label>Estado inicial</label>
+                <select id="task-status">
+                    <option value="pending">Pendiente</option>
+                    <option value="in_progress">En progreso</option>
+                    <option value="completed">Completada</option>
+                </select>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn-cancel" id="cancel-modal">Cancelar</button>
+                    <button type="submit" class="btn-primary">Guardar tarea</button>
+                </div>
+            </form>
         </div>
-        <header class="header">
-            <details class="project-select">
-                <summary>
-                    <span>Proyecto Web</span>
-                    <i data-lucide="chevron-down"></i>
-                </summary>
+    </div>
+    <header class="header">
+        <details class="project-select">
+            <summary>
+                <span id="project-title">Proyecto Web</span>
+                <i data-lucide="chevron-down"></i>
+            </summary>
 
-                <div class="project-menu">
-                    <p class="project-label">TUS PROYECTOS</p>
-
-                    <button class="project-item active">
+            <div class="project-menu">
+                <p class="project-label">TUS PROYECTOS</p>
+                <ul id="project-select">
+                    <!-- <button class="project-item active">
                         <span>Proyecto Web</span>
                         <i data-lucide="check"></i>
                     </button>
                     <button class="project-item">App Móvil</button>
-                    <button class="project-item">Tareas Universidad</button>
+                    <button class="project-item">Tareas Universidad</button> -->
+                </ul>
 
-                    <button class="project-create" id="open-project-modal">
-                        <i data-lucide="plus"></i>
-                        <span>Crear proyecto</span>
-                    </button>
-                </div>
-            </details>
-            <div class="profile">
-                <span id="user-initial" class="profile-circle">A</span>
-                <p id="user-name">Rogelio Beltran</p>
-                <button id="logout-btn">
-                    <i data-lucide="log-out"></i>
-                    <p>Salir</p>
+                <button class="project-create" id="open-project-modal">
+                    <i data-lucide="plus"></i>
+                    <span>Crear proyecto</span>
                 </button>
             </div>
+        </details>
+        <div class="profile">
+            <span id="user-initial" class="profile-circle">A</span>
+            <p id="user-name">Rogelio Beltran</p>
+            <button id="logout-btn">
+                <i data-lucide="log-out"></i>
+                <p>Salir</p>
+            </button>
+        </div>
+    </header>
+    <main>
+        <header class="tasks-header">
+            <div>
+                <h2>Tareas</h2>
+                <span class="tasks-count">4 tareas · 1 completada</span>
+            </div>
+            <button class="btn-primary" id="open-task-btn">+ Nueva tarea</button>
         </header>
-        <main>
-            <header class="tasks-header">
-                <div>
-                    <h2>Tareas</h2>
-                    <span class="tasks-count">4 tareas · 1 completada</span>
-                </div>
-                <button class="btn-primary" id="open-task-btn">+ Nueva tarea</button>
-            </header>
-            <div class="empty-state" id="empty-state">
-                <div class="empty-icon">
-                    <i data-lucide="inbox"></i>
-                </div>
-                <h3>Este proyecto aún no tiene tareas</h3>
-                <p>Agrega tu primera tarea para empezar a organizar tu trabajo.</p>
-                <button class="btn-primary" id="open-modal">
-                    <i data-lucide="plus"></i> Crear primera tarea
-                </button>
+        <div class="empty-state" id="empty-state">
+            <div class="empty-icon">
+                <i data-lucide="inbox"></i>
             </div>
-            <ul class="todo-list">
-                <!-- <li class="task-card">
+            <h3>Este proyecto aún no tiene tareas</h3>
+            <p>Agrega tu primera tarea para empezar a organizar tu trabajo.</p>
+            <button class="btn-primary" id="open-modal">
+                <i data-lucide="plus"></i> Crear primera tarea
+            </button>
+        </div>
+        <ul class="todo-list">
+            <!-- <li class="task-card">
                     <input type="checkbox" class="task-check" name="todo">
                     <div class="task-info">
                         <h3>crear inputs</h3>
@@ -124,13 +125,13 @@
                     <span class="badge pending">Pendiente</span>
                     <button class="btn-icon"><i data-lucide="trash-2"></i></button>
                 </li> -->
-            </ul>
-        </main>
-        <script src="{% static 'todo_front/js/script.js' %}"></script>
-        <script src="https://unpkg.com/lucide@latest"></script>
-        <script>
-            lucide.createIcons();
-        </script>
+        </ul>
+    </main>
+    <script src="{% static 'todo_front/js/script.js' %}"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        lucide.createIcons();
+    </script>
 </body>
 
 </html>
