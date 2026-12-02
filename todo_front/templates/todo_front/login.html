@@ -23,7 +23,8 @@
         <p class="login-sub">Ingresa tu nombre de usuario para continuar. No necesitas contraseña.</p>
         <form id="login-form" class="modal-form">
             <label for="username">Nombre de usuario</label>
-            <input type="text" id="username" placeholder="ej. adan_dev" required>
+            <input type="text" id="username" list="users-list" placeholder="ej. adan_dev" required>
+            <datalist id="users-list"></datalist>
             <button type="submit" class="btn-primary login-btn">Continuar</button>
         </form>
         <p class="login-note">Si el usuario no existe, se creará automáticamente. No podrás avanzar sin ingresar un

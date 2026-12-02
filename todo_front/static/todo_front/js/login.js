@@ -2,6 +2,16 @@ const userExists = JSON.parse(localStorage.getItem('user'))
 if (userExists) {
     window.location.href = '/'
 }
+
+async function loadUsers() {
+    const res = await fetch('/users')
+    const users = await res.json()
+    const usersList = document.getElementById('users-list')
+    users.forEach(u => {
+        usersList.innerHTML += `<option value="${u.username}"></option>`
+    })
+}
+loadUsers()
 const loginForm = document.getElementById('login-form')
 loginForm.addEventListener('submit', async (e) => {
     e.preventDefault();
