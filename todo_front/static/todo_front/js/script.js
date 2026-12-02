@@ -122,11 +122,8 @@ async function loadProjects() {
         projectList.appendChild(btn)
     });
 
-
 }
 loadProjects()
-
-
 
 const projectForm = document.getElementById('project-form');
 projectForm.addEventListener('submit', async (e) => {
@@ -141,3 +138,18 @@ projectForm.addEventListener('submit', async (e) => {
     projectModal.style.display = 'none';
     loadProjects();
 });
+
+const taskForm = document.getElementById('task-form');  
+taskForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const taskTitle = document.getElementById('task-title').value;
+    const taskDescription = document.getElementById('task-desc').value;
+    await fetch('/task/save', {
+        method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ title: taskTitle, description: taskDescription, project_id: currentProject.id })
+    });
+    taskForm.reset();
+    formModal.style.display = 'none';
+    loadTasks();
+})
