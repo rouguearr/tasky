@@ -86,3 +86,4 @@ $RECYCLE.BIN/
 *.ipr
 *.swp
 *.swo
+/java-client/target/
