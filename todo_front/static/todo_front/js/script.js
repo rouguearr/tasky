@@ -145,7 +145,7 @@ projectForm.addEventListener('submit', async (e) => {
     const projectName = document.getElementById('project-name').value;
     if (edittingProject) {
         await fetch('/project/update', {
-            method: 'POST',
+            method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ id: edittingProject, name: projectName, user_id: user.id })
         });
@@ -174,7 +174,7 @@ taskForm.addEventListener('submit', async (e) => {
     const taskStatus = document.getElementById('task-status').value;
     if (edittingTask) {
         await fetch('/task/update', {
-            method: 'POST',
+            method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ id: edittingTask, title: taskTitle, description: taskDescription, status: taskStatus, project_id: currentProject.id })
         });
@@ -193,7 +193,7 @@ taskForm.addEventListener('submit', async (e) => {
 
 async function deleteTask(taskId) {
     await fetch('/task/delete', {
-        method: 'POST',
+        method: 'DELETE',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id: taskId })
     })
@@ -214,7 +214,7 @@ async function toggleTask(taskId, isChecked) {
     const res = await fetch(`/task/${taskId}`);
     const task = await res.json();
     await fetch('/task/update', {
-        method: 'POST',
+        method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
             id: taskId,
@@ -229,7 +229,7 @@ async function toggleTask(taskId, isChecked) {
 
 async function deleteProject(projectId) {
     await fetch('/project/delete', {
-        method: 'POST',
+        method: 'DELETE',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id: projectId })
     });
@@ -263,7 +263,7 @@ userName.addEventListener('blur', async () => {
         return;
     }
     await fetch('/user/update', {
-        method: 'POST',
+        method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id: user.id, username: newName })
     });
@@ -276,7 +276,7 @@ const deleteUserBtn = document.getElementById('delete-user-btn');
 deleteUserBtn.addEventListener('click', async () => {
     if (!confirm('¿Seguro que quieres eliminar tu cuenta?')) return;
     await fetch('/user/delete', {
-        method: 'POST',
+        method: 'DELETE',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id: user.id })
     });

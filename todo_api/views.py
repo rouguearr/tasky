@@ -2,7 +2,7 @@ import json
 #from django.shortcuts import render
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
-from django.views.decorators.http import (require_GET, require_POST)
+from django.views.decorators.http import (require_GET, require_POST, require_http_methods)
 from todo_api.entities.user import User
 from todo_api.entities.project import Project
 from todo_api.entities.task import Task
@@ -56,7 +56,7 @@ def get_user_by_id(request, id):
     })
 
 @csrf_exempt
-@require_POST
+@require_http_methods(["PUT"])
 def update_user(request):
 
     data = json.loads(request.body)
@@ -68,7 +68,7 @@ def update_user(request):
     return JsonResponse({"message": "Usuario actualizado"})
 
 @csrf_exempt
-@require_POST
+@require_http_methods(["DELETE"])
 def delete_user(request):
     data = json.loads(request.body)
     User.delete(data["id"])
@@ -121,7 +121,7 @@ def get_project_by_id(request, id):
     })
 
 @csrf_exempt
-@require_POST
+@require_http_methods(["PUT"])
 def update_project(request):
 
     data = json.loads(request.body)
@@ -134,7 +134,7 @@ def update_project(request):
     return JsonResponse({"message": "Proyecto actualizado"})
 
 @csrf_exempt
-@require_POST
+@require_http_methods(["DELETE"])
 def delete_project(request):
     data = json.loads(request.body)
     Project.delete(data["id"])
@@ -192,7 +192,7 @@ def get_task_by_id(request, id):
     })
 
 @csrf_exempt
-@require_POST
+@require_http_methods(["PUT"])
 def update_task(request):
 
     data = json.loads(request.body)
@@ -207,7 +207,7 @@ def update_task(request):
     return JsonResponse({"message": "Tarea actualizada"})
 
 @csrf_exempt
-@require_POST
+@require_http_methods(["DELETE"])
 def delete_task(request):
     data = json.loads(request.body)
     Task.delete(data["id"])
