@@ -7,6 +7,7 @@ const userName = document.getElementById('user-name')
 userInitial.textContent = user.username.charAt(0).toUpperCase()
 userName.textContent = user.username
 let edittingTask = null
+let edittingProject = null
 
 let currentProject = JSON.parse(localStorage.getItem('currentProject'))
 
@@ -114,11 +115,12 @@ async function loadProjects() {
         if (currentProject && elem.id === currentProject.id) {
             btn.classList.add('active')
         }
-        btn.innerHTML = `<span>${elem.name}</span>
-                            <span onclick="event.stopPropagation(); deleteProject(${elem.id})">
-                            <i data-lucide="trash-2"></i>
-                        </span>
-                        `
+        btn.innerHTML = `
+        <span>${elem.name}</span>
+            <span style="display: flex; gap: 8px;">
+            <span onclick="event.stopPropagation(); openEditProject(${elem.id})"><i data-lucide="pencil"></i></span>
+            <span onclick="event.stopPropagation(); deleteProject(${elem.id})"><i data-lucide="trash-2"></i></span>
+        </span>`
         btn.addEventListener('click', () => {
             currentProject = elem
             localStorage.setItem('currentProject', JSON.stringify(elem))
@@ -136,11 +138,24 @@ const projectForm = document.getElementById('project-form');
 projectForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     const projectName = document.getElementById('project-name').value;
-    await fetch('/project/save', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: projectName, user_id: user.id })
-    });
+    if (edittingProject) {
+        await fetch('/project/update', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: edittingProject, name: projectName, user_id: user.id })
+        });
+        if (currentProject && currentProject.id === edittingProject) {
+            currentProject.name = projectName;
+            localStorage.setItem('currentProject', JSON.stringify(currentProject));
+        }
+        edittingProject = null;
+    } else {
+        await fetch('/project/save', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name: projectName, user_id: user.id })
+        });
+    }
     projectForm.reset();
     projectModal.style.display = 'none';
     loadProjects();
@@ -213,11 +228,19 @@ async function deleteProject(projectId) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id: projectId })
     });
-    if(currentProject && currentProject.id === projectId) {
+    if (currentProject && currentProject.id === projectId) {
         currentProject = null
         localStorage.removeItem('currentProject')
         document.getElementById('project-title').textContent = 'Sin proyectos'
         document.getElementById('todo-list').innerHTML = ''
     }
     loadProjects();
+}
+
+async function openEditProject(projectId) {
+    const res = await fetch(`/project/${projectId}`);
+    const project = await res.json();
+    edittingProject = projectId;
+    document.getElementById('project-name').value = project.name;
+    projectModal.style.display = 'flex';
 }

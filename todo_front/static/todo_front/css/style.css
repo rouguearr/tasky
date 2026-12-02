@@ -296,7 +296,7 @@ main {
     color: #4b5563;
 }
 
-.badge.in-progress {
+.badge.in_progress {
     background: #fef3c7;
     color: #b45309;
 }
