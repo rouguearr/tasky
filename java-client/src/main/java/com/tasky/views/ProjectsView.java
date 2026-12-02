@@ -1,9 +1,25 @@
 package com.tasky.views;
 
+import com.google.gson.Gson;
+import com.tasky.entities.Project;
+import com.tasky.entities.User;
+import java.io.IOException;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
+
 public class ProjectsView extends javax.swing.JFrame {
+
+    private User[] users = new User[0];
+    private int selectedProjectId = -1;
 
     public ProjectsView() {
         initComponents();
+        loadUsers();
+        loadProjects();
     }
 
     @SuppressWarnings("unchecked")
@@ -150,7 +166,37 @@ public class ProjectsView extends javax.swing.JFrame {
     }//GEN-LAST:event_btnCreateActionPerformed
 
     private void btnEditActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditActionPerformed
-        // TODO add your handling code here:
+        try {
+            int userIndex = cmbUser.getSelectedIndex();
+            if (selectedProjectId == -1 || txtName.getText().trim().isEmpty() || userIndex < 0) {
+                JOptionPane.showMessageDialog(this, "Selecciona un proyecto de la tabla.");
+                return;
+            }
+            Project project = new Project();
+            project.setId(selectedProjectId);
+            project.setName(txtName.getText().trim());
+            project.setUserId(String.valueOf(users[userIndex].getId()));
+
+            Gson gson = new Gson();
+            String json = gson.toJson(project);
+
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create("http://127.0.0.1:8000/project/update"))
+                    .header("Content-Type", "application/json")
+                    .PUT(HttpRequest.BodyPublishers.ofString(json))
+                    .build();
+
+            HttpClient client = HttpClient.newHttpClient();
+            HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+
+            if (response.statusCode() == 200) {
+                loadProjects();
+                txtName.setText("");
+                selectedProjectId = -1;
+            }
+        } catch (IOException | InterruptedException ex) {
+            System.err.println("Error: " + ex.getMessage());
+        }
     }//GEN-LAST:event_btnEditActionPerformed
 
     private void btnDeleteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeleteActionPerformed
@@ -158,20 +204,74 @@ public class ProjectsView extends javax.swing.JFrame {
     }//GEN-LAST:event_btnDeleteActionPerformed
 
     private void tblProjectsMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblProjectsMouseClicked
-        // TODO add your handling code here:
+        int row = tblProjects.getSelectedRow();
+        if (row >= 0) {
+            selectedProjectId = (int) tblProjects.getValueAt(row, 0);
+            txtName.setText(tblProjects.getValueAt(row, 1).toString());
+            cmbUser.setSelectedItem(tblProjects.getValueAt(row, 2).toString());
+        }
     }//GEN-LAST:event_tblProjectsMouseClicked
 
     private void menuUsersMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_menuUsersMouseClicked
-        // TODO add your handling code here:
+        new UsersView().setVisible(true);
+        this.dispose();
     }//GEN-LAST:event_menuUsersMouseClicked
 
     private void menuProjectsMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_menuProjectsMouseClicked
-        // TODO add your handling code here:
+        loadUsers();
+        loadProjects();
     }//GEN-LAST:event_menuProjectsMouseClicked
 
     private void menuTasksMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_menuTasksMouseClicked
-        // TODO add your handling code here:
+        new TasksView().setVisible(true);
+        this.dispose();
     }//GEN-LAST:event_menuTasksMouseClicked
+
+    public void loadUsers() {
+        try {
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create("http://127.0.0.1:8000/users"))
+                    .GET()
+                    .build();
+
+            HttpClient client = HttpClient.newHttpClient();
+            HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+
+            Gson gson = new Gson();
+            users = gson.fromJson(response.body(), User[].class);
+
+            cmbUser.removeAllItems();
+            for (User u : users) {
+                cmbUser.addItem(u.getUsername());
+            }
+        } catch (IOException | InterruptedException ex) {
+            System.err.println("Error: " + ex.getMessage());
+        }
+    }
+
+    public void loadProjects() {
+        try {
+            DefaultTableModel model = (DefaultTableModel) tblProjects.getModel();
+            model.setRowCount(0);
+
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create("http://127.0.0.1:8000/projects"))
+                    .GET()
+                    .build();
+
+            HttpClient client = HttpClient.newHttpClient();
+            HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+
+            Gson gson = new Gson();
+            Project[] projects = gson.fromJson(response.body(), Project[].class);
+
+            for (Project p : projects) {
+                model.addRow(new Object[]{ p.getId(), p.getName(), p.getUserId() });
+            }
+        } catch (IOException | InterruptedException ex) {
+            System.err.println("Error: " + ex.getMessage());
+        }
+    }
 
     public static void main(String args[]) {
         java.awt.EventQueue.invokeLater(() -> new ProjectsView().setVisible(true));
