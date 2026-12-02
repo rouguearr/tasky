@@ -244,3 +244,25 @@ async function openEditProject(projectId) {
     document.getElementById('project-name').value = project.name;
     projectModal.style.display = 'flex';
 }
+
+userName.addEventListener('dblclick', () => {
+    userName.contentEditable = true;
+    userName.focus();
+});
+
+userName.addEventListener('blur', async () => {
+    userName.contentEditable = false;
+    const newName = userName.textContent.trim();
+    if (!newName || newName === user.username) {
+        userName.textContent = user.username;
+        return;
+    }
+    await fetch('/user/update', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: user.id, username: newName })
+    });
+    user.username = newName;
+    localStorage.setItem('user', JSON.stringify(user));
+    userInitial.textContent = newName.charAt(0).toUpperCase();
+});
