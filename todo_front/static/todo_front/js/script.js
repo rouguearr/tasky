@@ -62,12 +62,33 @@ closeModalBtn.addEventListener('click', () => {
 async function loadTasks() {
     const res = await fetch('/tasks')
     const tasks = await res.json()
-    const todoList = document.querySelector('.todo-list')
-    todoList.innerHTML = '';
-    console.log('Tareas creadas ', tasks)
-    if (tasks.length === 0) {
-        emptyState.style.display = 'flex';
+    const projectTasks = tasks.filter(t => t.project_id === currentProject.name)
+
+    const todoList = document.getElementById('todo-list')
+    todoList.innerHTML = ''
+
+    if (projectTasks.length === 0) {
+        emptyState.style.display = 'flex'
+        return
     }
+
+    emptyState.style.display = 'none'
+
+    projectTasks.forEach(task => {
+        todoList.innerHTML += `
+            <li class="task-card">
+                <input type="checkbox" class="task-check" ${task.status === 'completed' ? 'checked' : ''}>
+                <div class="task-info">
+                    <h3>${task.title}</h3>
+                    <p>${task.description}</p>
+                </div>
+                <span class="badge ${task.status}">${task.status}</span>
+                <button class="btn-icon"><i data-lucide="trash-2"></i></button>
+            </li>
+        `
+    })
+
+    lucide.createIcons()
 }
 
 async function loadProjects() {
