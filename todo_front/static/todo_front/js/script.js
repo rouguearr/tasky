@@ -6,6 +6,7 @@ const userInitial = document.getElementById('user-initial')
 const userName = document.getElementById('user-name')
 userInitial.textContent = user.username.charAt(0).toUpperCase()
 userName.textContent = user.username
+let edittingTask = null
 
 let currentProject = JSON.parse(localStorage.getItem('currentProject'))
 
@@ -77,12 +78,13 @@ async function loadTasks() {
     projectTasks.forEach(task => {
         todoList.innerHTML += `
             <li class="task-card">
-                <input type="checkbox" class="task-check" ${task.status === 'completed' ? 'checked' : ''}>
+                <input type="checkbox" onchange="toggleTask(${task.id}, this.checked)" class="task-check" ${task.status === 'completed' ? 'checked' : ''}>
                 <div class="task-info">
                     <h3>${task.title}</h3>
                     <p>${task.description}</p>
                 </div>
                 <span class="badge ${task.status}">${task.status}</span>
+                <button onclick="openEditTask(${task.id})" class="btn-icon"><i data-lucide="pencil"></i></button>
                 <button onclick="deleteTask(${task.id})" class="btn-icon"><i data-lucide="trash-2"></i></button>
             </li>
         `
@@ -132,33 +134,70 @@ projectForm.addEventListener('submit', async (e) => {
     await fetch('/project/save', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name:projectName, user_id: user.id })
+        body: JSON.stringify({ name: projectName, user_id: user.id })
     });
     projectForm.reset();
     projectModal.style.display = 'none';
     loadProjects();
 });
 
-const taskForm = document.getElementById('task-form');  
+const taskForm = document.getElementById('task-form');
 taskForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     const taskTitle = document.getElementById('task-title').value;
     const taskDescription = document.getElementById('task-desc').value;
-    await fetch('/task/save', {
-        method: 'POST',
+    const taskStatus = document.getElementById('task-status').value;
+    if (edittingTask) {
+        await fetch('/task/update', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: edittingTask, title: taskTitle, description: taskDescription, status: taskStatus, project_id: currentProject.id })
+        });
+        edittingTask = null
+    } else {
+        await fetch('/task/save', {
+            method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ title: taskTitle, description: taskDescription, project_id: currentProject.id })
-    });
+        });
+    }
     taskForm.reset();
     formModal.style.display = 'none';
     loadTasks();
 })
 
 async function deleteTask(taskId) {
-    await fetch('/task/delete',{
+    await fetch('/task/delete', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body:JSON.stringify({ id: taskId })
+        body: JSON.stringify({ id: taskId })
     })
     loadTasks()
+}
+
+async function openEditTask(taskId) {
+    const res = await fetch(`/task/${taskId}`);
+    const task = await res.json();
+    edittingTask = taskId;
+    document.getElementById('task-title').value = task.title;
+    document.getElementById('task-desc').value = task.description;
+    document.getElementById('task-status').value = task.status;
+    formModal.style.display = 'flex';
+}
+
+async function toggleTask(taskId, isChecked) {
+    const res = await fetch(`/task/${taskId}`);
+    const task = await res.json();
+    await fetch('/task/update', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            id: taskId,
+            title: task.title,
+            description: task.description,
+            status: isChecked ? 'completed' : 'pending',
+            project_id: currentProject.id
+        })
+    });
+    loadTasks();
 }
