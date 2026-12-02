@@ -162,7 +162,36 @@ public class ProjectsView extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnCreateActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCreateActionPerformed
-        // TODO add your handling code here:
+        try {
+            int userIndex = cmbUser.getSelectedIndex();
+            if (txtName.getText().trim().isEmpty() || userIndex < 0) {
+                JOptionPane.showMessageDialog(this, "Ingresa un nombre y selecciona un usuario.");
+                return;
+            }
+            Project project = new Project();
+            project.setName(txtName.getText().trim());
+            project.setUserId(String.valueOf(users[userIndex].getId()));
+
+            Gson gson = new Gson();
+            String json = gson.toJson(project);
+
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create("http://127.0.0.1:8000/project/save"))
+                    .header("Content-Type", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofString(json))
+                    .build();
+
+            HttpClient client = HttpClient.newHttpClient();
+            HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+
+            if (response.statusCode() == 200 || response.statusCode() == 201) {
+                loadProjects();
+                txtName.setText("");
+                selectedProjectId = -1;
+            }
+        } catch (IOException | InterruptedException ex) {
+            System.err.println("Error: " + ex.getMessage());
+        }
     }//GEN-LAST:event_btnCreateActionPerformed
 
     private void btnEditActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditActionPerformed
@@ -200,7 +229,34 @@ public class ProjectsView extends javax.swing.JFrame {
     }//GEN-LAST:event_btnEditActionPerformed
 
     private void btnDeleteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeleteActionPerformed
-        // TODO add your handling code here:
+        try {
+            if (selectedProjectId == -1) {
+                JOptionPane.showMessageDialog(this, "Selecciona un proyecto de la tabla.");
+                return;
+            }
+            Project project = new Project();
+            project.setId(selectedProjectId);
+
+            Gson gson = new Gson();
+            String json = gson.toJson(project);
+
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create("http://127.0.0.1:8000/project/delete"))
+                    .header("Content-Type", "application/json")
+                    .method("DELETE", HttpRequest.BodyPublishers.ofString(json))
+                    .build();
+
+            HttpClient client = HttpClient.newHttpClient();
+            HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+
+            if (response.statusCode() == 200) {
+                loadProjects();
+                txtName.setText("");
+                selectedProjectId = -1;
+            }
+        } catch (IOException | InterruptedException ex) {
+            System.err.println("Error: " + ex.getMessage());
+        }
     }//GEN-LAST:event_btnDeleteActionPerformed
 
     private void tblProjectsMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblProjectsMouseClicked
