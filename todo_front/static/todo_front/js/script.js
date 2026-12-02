@@ -104,6 +104,11 @@ async function loadProjects() {
 
     projectList.innerHTML = '';
 
+    if (!currentProject && projectsByUserId.length > 0) {
+        currentProject = projectsByUserId[0];
+        localStorage.setItem('currentProject', JSON.stringify(currentProject));
+    }
+
     if (currentProject) {
         currentProjectName.textContent = currentProject.name;
         loadTasks()
@@ -265,4 +270,17 @@ userName.addEventListener('blur', async () => {
     user.username = newName;
     localStorage.setItem('user', JSON.stringify(user));
     userInitial.textContent = newName.charAt(0).toUpperCase();
+});
+
+const deleteUserBtn = document.getElementById('delete-user-btn');
+deleteUserBtn.addEventListener('click', async () => {
+    if (!confirm('¿Seguro que quieres eliminar tu cuenta?')) return;
+    await fetch('/user/delete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: user.id })
+    });
+    localStorage.removeItem('user');
+    localStorage.removeItem('currentProject');
+    window.location.href = '/login';
 });
