@@ -125,3 +125,19 @@ async function loadProjects() {
 
 }
 loadProjects()
+
+
+
+const projectForm = document.getElementById('project-form');
+projectForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const projectName = document.getElementById('project-name').value;
+    await fetch('/project/save', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name:projectName, user_id: user.id })
+    });
+    projectForm.reset();
+    projectModal.style.display = 'none';
+    loadProjects();
+});
