@@ -1,9 +1,22 @@
 package com.tasky.views;
 
+import com.google.gson.Gson;
+import com.tasky.entities.User;
+import java.io.IOException;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
+
 public class UsersView extends javax.swing.JFrame {
+
+    private int selectedUserId = -1;
 
     public UsersView() {
         initComponents();
+        loadUsers();
     }
 
     @SuppressWarnings("unchecked")
@@ -135,32 +148,144 @@ public class UsersView extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnCreateActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCreateActionPerformed
-        // TODO add your handling code here:
+        try {
+            if (txtUsername.getText().trim().isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Ingresa un nombre de usuario.");
+                return;
+            }
+            User user = new User();
+            user.setUsername(txtUsername.getText().trim());
+
+            Gson gson = new Gson();
+            String json = gson.toJson(user);
+
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create("http://127.0.0.1:8000/user/save"))
+                    .header("Content-Type", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofString(json))
+                    .build();
+
+            HttpClient client = HttpClient.newHttpClient();
+            HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+
+            if (response.statusCode() == 200 || response.statusCode() == 201) {
+                loadUsers();
+                txtUsername.setText("");
+                selectedUserId = -1;
+            }
+        } catch (IOException | InterruptedException ex) {
+            System.err.println("Error: " + ex.getMessage());
+        }
     }//GEN-LAST:event_btnCreateActionPerformed
 
     private void btnEditActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditActionPerformed
-        // TODO add your handling code here:
+        try {
+            if (selectedUserId == -1 || txtUsername.getText().trim().isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Selecciona un usuario de la tabla.");
+                return;
+            }
+            User user = new User();
+            user.setId(selectedUserId);
+            user.setUsername(txtUsername.getText().trim());
+
+            Gson gson = new Gson();
+            String json = gson.toJson(user);
+
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create("http://127.0.0.1:8000/user/update"))
+                    .header("Content-Type", "application/json")
+                    .PUT(HttpRequest.BodyPublishers.ofString(json))
+                    .build();
+
+            HttpClient client = HttpClient.newHttpClient();
+            HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+
+            if (response.statusCode() == 200) {
+                loadUsers();
+                txtUsername.setText("");
+                selectedUserId = -1;
+            }
+        } catch (IOException | InterruptedException ex) {
+            System.err.println("Error: " + ex.getMessage());
+        }
     }//GEN-LAST:event_btnEditActionPerformed
 
     private void btnDeleteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeleteActionPerformed
-        // TODO add your handling code here:
+        try {
+            if (selectedUserId == -1) {
+                JOptionPane.showMessageDialog(this, "Selecciona un usuario de la tabla.");
+                return;
+            }
+            User user = new User();
+            user.setId(selectedUserId);
+
+            Gson gson = new Gson();
+            String json = gson.toJson(user);
+
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create("http://127.0.0.1:8000/user/delete"))
+                    .header("Content-Type", "application/json")
+                    .method("DELETE", HttpRequest.BodyPublishers.ofString(json))
+                    .build();
+
+            HttpClient client = HttpClient.newHttpClient();
+            HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+
+            if (response.statusCode() == 200) {
+                loadUsers();
+                txtUsername.setText("");
+                selectedUserId = -1;
+            }
+        } catch (IOException | InterruptedException ex) {
+            System.err.println("Error: " + ex.getMessage());
+        }
     }//GEN-LAST:event_btnDeleteActionPerformed
 
     private void tblUsersMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblUsersMouseClicked
-        // TODO add your handling code here:
+        int row = tblUsers.getSelectedRow();
+        if (row >= 0) {
+            selectedUserId = (int) tblUsers.getValueAt(row, 0);
+            txtUsername.setText(tblUsers.getValueAt(row, 1).toString());
+        }
     }//GEN-LAST:event_tblUsersMouseClicked
 
     private void menuUsersMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_menuUsersMouseClicked
-        // TODO add your handling code here:
+        loadUsers();
     }//GEN-LAST:event_menuUsersMouseClicked
 
     private void menuProjectsMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_menuProjectsMouseClicked
-        // TODO add your handling code here:
+        new ProjectsView().setVisible(true);
+        this.dispose();
     }//GEN-LAST:event_menuProjectsMouseClicked
 
     private void menuTasksMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_menuTasksMouseClicked
-        // TODO add your handling code here:
+        new TasksView().setVisible(true);
+        this.dispose();
     }//GEN-LAST:event_menuTasksMouseClicked
+
+    public void loadUsers() {
+        try {
+            DefaultTableModel model = (DefaultTableModel) tblUsers.getModel();
+            model.setRowCount(0);
+
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create("http://127.0.0.1:8000/users"))
+                    .GET()
+                    .build();
+
+            HttpClient client = HttpClient.newHttpClient();
+            HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+
+            Gson gson = new Gson();
+            User[] users = gson.fromJson(response.body(), User[].class);
+
+            for (User u : users) {
+                model.addRow(new Object[]{ u.getId(), u.getUsername() });
+            }
+        } catch (IOException | InterruptedException ex) {
+            System.err.println("Error: " + ex.getMessage());
+        }
+    }
 
     public static void main(String args[]) {
         java.awt.EventQueue.invokeLater(() -> new UsersView().setVisible(true));
