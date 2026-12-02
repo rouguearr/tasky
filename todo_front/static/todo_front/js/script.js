@@ -114,14 +114,19 @@ async function loadProjects() {
         if (currentProject && elem.id === currentProject.id) {
             btn.classList.add('active')
         }
-        btn.textContent = elem.name
+        btn.innerHTML = `<span>${elem.name}</span>
+                            <span onclick="event.stopPropagation(); deleteProject(${elem.id})">
+                            <i data-lucide="trash-2"></i>
+                        </span>
+                        `
         btn.addEventListener('click', () => {
             currentProject = elem
             localStorage.setItem('currentProject', JSON.stringify(elem))
             currentProjectName.textContent = elem.name
             loadProjects()
         })
-        projectList.appendChild(btn)
+        projectList.appendChild(btn);
+        lucide.createIcons();
     });
 
 }
@@ -200,4 +205,19 @@ async function toggleTask(taskId, isChecked) {
         })
     });
     loadTasks();
+}
+
+async function deleteProject(projectId) {
+    await fetch('/project/delete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: projectId })
+    });
+    if(currentProject && currentProject.id === projectId) {
+        currentProject = null
+        localStorage.removeItem('currentProject')
+        document.getElementById('project-title').textContent = 'Sin proyectos'
+        document.getElementById('todo-list').innerHTML = ''
+    }
+    loadProjects();
 }
