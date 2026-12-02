@@ -83,7 +83,7 @@ async function loadTasks() {
                     <p>${task.description}</p>
                 </div>
                 <span class="badge ${task.status}">${task.status}</span>
-                <button class="btn-icon"><i data-lucide="trash-2"></i></button>
+                <button onclick="deleteTask(${task.id})" class="btn-icon"><i data-lucide="trash-2"></i></button>
             </li>
         `
     })
@@ -153,3 +153,12 @@ taskForm.addEventListener('submit', async (e) => {
     formModal.style.display = 'none';
     loadTasks();
 })
+
+async function deleteTask(taskId) {
+    await fetch('/task/delete',{
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body:JSON.stringify({ id: taskId })
+    })
+    loadTasks()
+}
